@@ -1,0 +1,35 @@
+cat >> .gitignore <<'EOF'
+
+# Frontend
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local configuration and secrets
+appsettings.Local.json
+appsettings.*.local.json
+
+# Local file storage
+uploads/
+storage/
+DocumentManagementStorage/
+
+# Operating system
+.DS_Store
+Thumbs.db
+EOF
+/server/src/DocumentManagement.Api/bin/Debug/net10.0/appsettings.Development.json
+
+.vs/
+*.vsidx
+[Bb]in/
+[Oo]bj/
+appsettings.Development.json

@@ -1,0 +1,65 @@
+# ==============================
+# Visual Studio
+# ==============================
+.vs/
+*.vsidx
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ==============================
+# .NET
+# ==============================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+*.nupkg
+*.snupkg
+
+# ==============================
+# ASP.NET Core Configuration
+# ==============================
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+!appsettings.Example.json
+
+# ==============================
+# Frontend - React / Vite
+# ==============================
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+*.tsbuildinfo
+*.local
+
+# ==============================
+# Environment Variables
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Local File Storage
+# ==============================
+uploads/
+DocumentManagementStorage/
+
+# ==============================
+# Logs
+# ==============================
+logs/
+*.log
+
+# ==============================
+# Operating System
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini

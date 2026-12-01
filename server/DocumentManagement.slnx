@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DocumentManagement.Api/DocumentManagement.Api.csproj" />
+    <Project Path="src/DocumentManagement.Application/DocumentManagement.Application.csproj" />
+    <Project Path="src/DocumentManagement.Domain/DocumentManagement.Domain.csproj" />
+    <Project Path="src/DocumentManagement.Infrastructure/DocumentManagement.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DocumentManagement.Application.Tests/DocumentManagement.Application.Tests.csproj" />
+    <Project Path="tests/DocumentManagement.ArchitectureTests/DocumentManagement.ArchitectureTests.csproj" />
+    <Project Path="tests/DocumentManagement.Domain.Tests/DocumentManagement.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
