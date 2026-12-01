@@ -14,7 +14,7 @@ export async function uploadDocument({ file, signal, onProgress }: UploadRequest
   const form = new FormData()
   form.append('file', file)
 
-  const response = await api.post<UploadDocumentResult>('/documents/upload', form, {
+  const response = await api.post<UploadDocumentResult>('/documents', form, {
     signal,
     onUploadProgress: ({ progress }) => onProgress(progress),
   })

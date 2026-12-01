@@ -14,7 +14,7 @@ test('sends the original File in the multipart field and reads the created ID', 
   const onProgress = vi.fn()
   api.defaults.adapter = async (config) => {
     expect(config.method).toBe('post')
-    expect(config.url).toBe('/documents/upload')
+    expect(config.url).toBe('/documents')
     expect(config.signal).toBe(signal)
     expect(config.data).toBeInstanceOf(FormData)
     expect(config.data.get('file')).toBe(file)

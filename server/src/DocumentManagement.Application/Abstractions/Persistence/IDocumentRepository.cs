@@ -17,6 +17,8 @@ namespace DocumentManagement.Application.Abstractions.Persistence
         bool sortDesc,
         CancellationToken cancellationToken = default);
 
-        Task<DocumentDTO> GetDocument(Guid id, CancellationToken cancellationToken = default);
+        Task<Document?> GetActiveDocumentAsync(Guid id, CancellationToken cancellationToken = default);
+
+        Task<DocumentStorageDTO?> GetDocumentStorageAsync(Guid id,CancellationToken ct = default);
     }
 }

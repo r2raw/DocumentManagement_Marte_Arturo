@@ -1,4 +1,6 @@
-﻿using DocumentManagement.Application.Features.Documents.PaginatedDocument;
+﻿using DocumentManagement.Application.Features.Documents.DownloadDocument;
+using DocumentManagement.Application.Features.Documents.GetDocument;
+using DocumentManagement.Application.Features.Documents.PaginatedDocument;
 using DocumentManagement.Application.Features.Documents.UploadDocument;
 using DocumentManagement.Domain.Entity;
 using MediatR;
@@ -17,7 +19,7 @@ namespace DocumentManagement.Api.Controllers
             _sender = sender;
         }
 
-        [HttpPost("upload")]
+        [HttpPost]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(Document.MaxFileSize + 1024 * 1024)]
         [RequestFormLimits(
@@ -45,7 +47,7 @@ namespace DocumentManagement.Api.Controllers
                 result);
         }
 
-        [HttpGet("documents")]
+        [HttpGet]
         public async Task<IActionResult> GetDocuments(
             [FromQuery] string? search = null,
             [FromQuery] int take = 10,
@@ -62,6 +64,34 @@ namespace DocumentManagement.Api.Controllers
             ? Ok(result.Value)
             : Problem(detail: result.Error!.Message, statusCode: StatusCodes.Status400BadRequest, title: result.Error.Code);
 
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetDocument(Guid id, CancellationToken ct)
+        {
+            var preview = await _sender.Send(new GetDocumentQuery(id), ct);
+            if (preview is null)
+                return NotFound();
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            Response.Headers["Content-Security-Policy"] = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
+            return File(preview.Content, preview.ContentType, enableRangeProcessing: true);
+        }
+
+        [HttpGet("{id:guid}/download")]
+        public async Task<IActionResult> Download(Guid id,CancellationToken ct)
+        {
+            var result = await _sender.Send(
+                new DownloadDocumentQuery(id), ct);
+
+            if (!result.IsSuccess || result.Value == null)
+                return NotFound(result.Error);
+
+            return File(
+                result.Value.Content,
+                result.Value.ContentType,
+                result.Value.FileName
+            );
         }
     }
 }

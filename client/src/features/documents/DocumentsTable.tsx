@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, ArrowUpDown, Files, Search } from 'lucide-react'
 import { api } from '../../lib/api'
+import DocumentPreview from './DocumentPreview'
 import './documents-table.css'
+import DocumentDownloadLink from './DocumentDownloadLink'
 
 type SortField = 'fileName' | 'fileSize' | 'createdAtUtc'
 
@@ -32,6 +34,7 @@ export default function DocumentsTable() {
   const [search, setSearch] = useState('')
   const [take, setTake] = useState(10)
   const [page, setPage] = useState(0)
+  const [preview, setPreview] = useState<Pick<DocumentPage['items'][number], 'id' | 'fileName' | 'mimeType'> | null>(null)
   const [sort, setSort] = useState<{ field: SortField; descending: boolean }>({
     field: 'createdAtUtc',
     descending: true,
@@ -41,7 +44,7 @@ export default function DocumentsTable() {
   const documents = useQuery({
     queryKey: ['documents', params],
     queryFn: async ({ signal }) => {
-      const { data } = await api.get<DocumentPage>('/documents/documents', { params, signal })
+      const { data } = await api.get<DocumentPage>('/documents', { params, signal })
       return data
     },
     retry: false,
@@ -99,6 +102,7 @@ export default function DocumentsTable() {
             <th scope="col">File type</th>
             {sortHeader('fileSize', 'Size')}
             {sortHeader('createdAtUtc', 'Created')}
+            <th scope="col">Actions</th>
           </tr></thead>
           <tbody>
             {items.map((item) => (
@@ -107,10 +111,17 @@ export default function DocumentsTable() {
                 <td>{item.mimeType}</td>
                 <td>{formatSize(item.fileSize)}</td>
                 <td><time dateTime={item.createdAtUtc}>{dateFormat.format(new Date(item.createdAtUtc))}</time></td>
+                <td>
+                  <div className="documents-actions">
+                    <button type="button" className="button secondary" aria-label={`View ${item.fileName}`}
+                      onClick={() => setPreview(item)}>View</button>
+                    <DocumentDownloadLink id={item.id} fileName={item.fileName} />
+                  </div>
+                </td>
               </tr>
             ))}
             {items.length === 0 && (
-              <tr><td colSpan={4} className="documents-state">
+              <tr><td colSpan={5} className="documents-state">
                 {documents.isError ? (
                   <div role="alert">Could not load documents. <button className="button secondary" type="button"
                     onClick={() => void documents.refetch()}>Retry</button></div>
@@ -135,6 +146,7 @@ export default function DocumentsTable() {
             onClick={() => setPage(page + 1)}>Next</button>
         </nav>
       </footer>
+      {preview && <DocumentPreview key={preview.id} {...preview} onClose={() => setPreview(null)} />}
     </section>
   )
 }

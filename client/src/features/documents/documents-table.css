@@ -40,6 +40,35 @@
 .documents-pagination { flex-wrap: wrap; }
 .documents-pagination nav { color: var(--muted); font-size: .87rem; }
 
+.documents-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.document-preview {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(720px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.document-preview::backdrop { background: rgb(0 0 0 / .65); }
+.document-preview-media { display: grid; place-items: center; min-height: 140px; padding: 22px; }
+.document-preview-media img, .document-preview-media video {
+  max-width: 100%;
+  max-height: 60dvh;
+  object-fit: contain;
+}
+.document-preview-media audio { width: min(100%, 420px); }
+
 @media (max-width: 700px) {
   .documents-tools { padding-inline: 14px; }
 }

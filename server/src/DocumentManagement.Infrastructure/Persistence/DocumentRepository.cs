@@ -1,5 +1,7 @@
 ﻿using DocumentManagement.Application.Abstractions.Persistence;
+using DocumentManagement.Application.Common;
 using DocumentManagement.Application.DTOs.Documents;
+using DocumentManagement.Domain.Common;
 using DocumentManagement.Domain.Entity;
 using Microsoft.EntityFrameworkCore;
 
@@ -79,9 +81,37 @@ namespace DocumentManagement.Infrastructure.Persistence
             return (items, total);
         }
 
-        public async Task<DocumentDTO> GetDocument(Guid id, CancellationToken ct)
+        public async Task<DocumentStorageDTO?> GetDocumentStorageAsync(Guid id, CancellationToken ct = default)
         {
-            return null;
+            var result = await _context.Set<Document>()
+                .AsNoTracking()
+                .Where(d => d.Id == id)
+                .Select(d => new
+                {
+                    d.Id,
+                    d.FileName,
+                    d.MimeType,
+                    d.FileSize,
+                    d.StorageKey,
+                    d.CreatedAtUtc,
+                    d.StorageProvider,
+                }).FirstOrDefaultAsync(ct);
+
+            if (result == null) return null;
+
+            var dto = new DocumentStorageDTO(
+                result.Id,
+                result.FileName,
+                result.MimeType,
+                result.StorageKey,
+                result.StorageProvider);
+
+            return dto;
         }
+
+        public Task<Document?> GetActiveDocumentAsync(Guid id, CancellationToken cancellationToken = default) =>
+            _context.Set<Document>()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(d => d.Id == id && !d.IsArchived, cancellationToken);
     }
 }
