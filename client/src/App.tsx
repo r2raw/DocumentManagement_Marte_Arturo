@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Activity, ChevronRight, Files, Moon, PanelLeft, Sun, Upload } from 'lucide-react'
+import { Archive, ChevronRight, Files, Moon, PanelLeft, Sun, Upload } from 'lucide-react'
 import UploadWorkspace from './features/documents/UploadWorkspace'
 import DocumentsTable from './features/documents/DocumentsTable'
 
@@ -16,6 +16,7 @@ export default function App() {
   const [theme, setTheme] = useState(getTheme)
   const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 700px)').matches)
   const dark = theme === 'dark'
+  const archived = window.location.pathname.replace(/\/$/, '') === '/archive'
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -33,17 +34,17 @@ export default function App() {
         </header>
         <aside id="sidebar" hidden={collapsed}>
           <nav aria-label="Workspace">
-            <a href="#documents"><Files size={18} /> Documents</a>
-            <a href="#upload"><Upload size={18} /> Upload</a>
-            <a href="#activity"><Activity size={18} /> Session uploads</a>
+            <a href={archived ? '/#documents' : '#documents'}><Files size={18} /> Documents</a>
+            <a href={archived ? '/#upload' : '#upload'}><Upload size={18} /> Upload</a>
+            <a href="/archive" aria-current={archived ? 'page' : undefined}><Archive size={18} /> Archive</a>
           </nav>
         </aside>
         <main id="main" tabIndex={-1}>
           <div className="workspace">
-            <div className="breadcrumb"><span>Workspace</span><ChevronRight size={14} /><span>Documents</span></div>
-            <h1>Document management</h1>
-            <DocumentsTable />
-            <UploadWorkspace />
+            <div className="breadcrumb"><span>Workspace</span><ChevronRight size={14} /><span>{archived ? 'Archive' : 'Documents'}</span></div>
+            <h1>{archived ? 'Archive' : 'Document management'}</h1>
+            <DocumentsTable archived={archived} />
+            {!archived && <UploadWorkspace />}
           </div>
         </main>
       </div>

@@ -33,9 +33,8 @@ test('checks the MIME whitelist, filename length, empty files, and the size boun
   expect(formatSize(MAX_FILE_SIZE)).toBe('10 MiB')
 })
 
-test('shows an empty session and rejects an unsupported drop', () => {
+test('rejects an unsupported drop', () => {
   setup()
-  expect(screen.getByText('No uploads yet')).toBeTruthy()
   fireEvent.drop(screen.getByText(/drag and drop/i), {
     dataTransfer: { files: [new File(['data'], 'notes.txt', { type: 'text/plain' })] },
   })
@@ -58,8 +57,7 @@ test('selects a file, reports progress, cancels, and retries to confirmation', a
   expect(await screen.findByText(/upload cancelled/i)).toBeTruthy()
   await user.click(screen.getByRole('button', { name: 'Retry upload' }))
   expect(await screen.findByText('Upload complete')).toBeTruthy()
-  expect(screen.getByText('sample.mp3')).toBeTruthy()
-  expect(screen.getByText(/Document ID b2c9/)).toBeTruthy()
+  expect(screen.queryByText('sample.mp3')).toBeNull()
 })
 
 test('keeps a failed file available for manual retry and hides raw errors', async () => {

@@ -25,11 +25,13 @@ namespace DocumentManagement.Infrastructure.Persistence
             => _context.Set<Document>()
             .AnyAsync(d => d.FileName == fileName, ct);
 
-        public async Task<(List<DocumentListItemDTO> Items, int Total)> GetPaginatedDocuments(string? search, int take, int skip, string? sortBy, bool sortDesc, CancellationToken cancellationToken = default)
+        public async Task<(List<DocumentListItemDTO> Items, int Total)> GetPaginatedDocuments(
+            string? search, int take, int skip, string? sortBy, bool sortDesc,
+            CancellationToken cancellationToken = default, bool archived = false)
         {
             var query = _context.Set<Document>()
                 .AsNoTracking()
-                .Where(d => !d.IsArchived);
+                .Where(d => d.IsArchived == archived);
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -51,6 +53,9 @@ namespace DocumentManagement.Infrastructure.Persistence
 
                 ("createdatutc", false) => query.OrderBy(d => d.CreatedAtUtc),
                 ("createdatutc", true) => query.OrderByDescending(d => d.CreatedAtUtc),
+                ("archivedatutc", false) when archived => query.OrderBy(d => d.UpdatedAtUtc),
+                ("archivedatutc", true) when archived => query.OrderByDescending(d => d.UpdatedAtUtc),
+                _ when archived => query.OrderByDescending(d => d.UpdatedAtUtc),
 
                 _ => query.OrderByDescending(d => d.CreatedAtUtc)
             };
@@ -65,7 +70,8 @@ namespace DocumentManagement.Infrastructure.Persistence
                     d.FileName,
                     d.FileSize,
                     d.MimeType,
-                    d.CreatedAtUtc
+                    d.CreatedAtUtc,
+                    d.UpdatedAtUtc
                 })
                 .ToListAsync(cancellationToken);
 
@@ -75,7 +81,8 @@ namespace DocumentManagement.Infrastructure.Persistence
                 d.FileName,
                 d.FileSize,
                 d.MimeType.Value,
-                d.CreatedAtUtc
+                d.CreatedAtUtc,
+                archived ? d.UpdatedAtUtc : null
             )).ToList();
 
             return (items, total);
@@ -109,9 +116,35 @@ namespace DocumentManagement.Infrastructure.Persistence
             return dto;
         }
 
-        public Task<Document?> GetActiveDocumentAsync(Guid id, CancellationToken cancellationToken = default) =>
-            _context.Set<Document>()
+        public async Task<Document?> GetActiveDocumentAsync(Guid id, CancellationToken ct = default) =>
+            await _context.Set<Document>()
                 .AsNoTracking()
-                .FirstOrDefaultAsync(d => d.Id == id && !d.IsArchived, cancellationToken);
+                .FirstOrDefaultAsync(d => d.Id == id && !d.IsArchived, ct);
+
+        public async Task<bool> DeleteDocumentAsync(Guid id, CancellationToken ct = default)
+        {
+            var document = await _context.Set<Document>()
+                .AsTracking()
+                .FirstOrDefaultAsync(d => d.Id == id && !d.IsArchived, ct);
+
+            if (document is null)
+                return false;
+
+            document.Archive();
+
+            return true;
+        }
+
+        public async Task<bool> RestoreDocumentAsync(Guid id, CancellationToken ct = default)
+        {
+            var document = await _context.Set<Document>()
+                .AsTracking()
+                .FirstOrDefaultAsync(d => d.Id == id && d.IsArchived, ct);
+            if (document is null)
+                return false;
+
+            document.Restore();
+            return true;
+        }
     }
 }

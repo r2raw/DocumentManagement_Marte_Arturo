@@ -17,7 +17,8 @@ namespace DocumentManagement.Application.Features.Documents.PaginatedDocument
 
         public async Task<Result<PagedResult<DocumentListItemDTO>>> Handle(PaginatedDocumentQuery request, CancellationToken ct)
         {
-            var (items, total) = await _documents.GetPaginatedDocuments(request.Search, request.Take, request.Skip, request.SortBy, request.SortDesc, ct);
+            var (items, total) = await _documents.GetPaginatedDocuments(
+                request.Search, request.Take, request.Skip, request.SortBy, request.SortDesc, ct, request.Archived);
 
             return new PagedResult<DocumentListItemDTO>(items, total);
         }

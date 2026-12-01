@@ -7,22 +7,14 @@ import { uploadDocument } from './upload-api'
 import { acceptedFiles, canPreview, formatSize, validateFile } from './upload-file'
 
 type UploadState =
-  | { status: 'idle' | 'cancelled' }
+  | { status: 'idle' | 'cancelled' | 'success' }
   | { status: 'uploading'; progress?: number }
   | { status: 'error'; message: string }
-
-interface Receipt {
-  id: string
-  originalName: string
-  size: number
-  time: Date
-}
 
 export default function UploadWorkspace() {
   const [file, setFile] = useState<File>()
   const [preview, setPreview] = useState<string>()
   const [state, setState] = useState<UploadState>({ status: 'idle' })
-  const [receipts, setReceipts] = useState<Receipt[]>([])
   const [dragging, setDragging] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const controller = useRef<AbortController | null>(null)
@@ -62,7 +54,7 @@ export default function UploadWorkspace() {
     setState({ status: 'uploading' })
 
     try {
-      const result = await mutateAsync({
+      await mutateAsync({
         file,
         signal: request.signal,
         onProgress: (progress) => {
@@ -72,10 +64,9 @@ export default function UploadWorkspace() {
         },
       })
       if (controller.current !== request) return
-      setReceipts((current) => [{ id: result.id, originalName: file.name, size: file.size, time: new Date() }, ...current])
       setFile(undefined)
       setPreview(undefined)
-      setState({ status: 'idle' })
+      setState({ status: 'success' })
     } catch (error) {
       if (controller.current !== request) return
       setState(isCancel(error) ? { status: 'cancelled' } : { status: 'error', message: uploadErrorMessage(error) })
@@ -87,7 +78,6 @@ export default function UploadWorkspace() {
   const MediaIcon = file?.type.startsWith('audio/') ? FileAudio : file?.type.startsWith('video/') ? FileVideo : FileImage
 
   return (
-    <>
       <section id="upload" className="panel" aria-labelledby="upload-heading">
         <header className="panel-heading">
           <span className="section-icon"><Upload size={19} /></span>
@@ -150,7 +140,7 @@ export default function UploadWorkspace() {
                 <progress aria-label="Upload progress" max={1} value={state.progress} />
               </div>
             )}
-            {state.status === 'idle' && !file && receipts[0] && <p className="feedback success"><Check size={18} /> Upload complete</p>}
+            {state.status === 'success' && <p className="feedback success"><Check size={18} /> Upload complete</p>}
           </div>
         </div>
         <footer className="panel-footer">
@@ -162,26 +152,5 @@ export default function UploadWorkspace() {
               </button>}
         </footer>
       </section>
-      <section id="activity" className="panel" aria-labelledby="activity-heading">
-        <header className="panel-heading">
-          <div><h2 id="activity-heading">Session uploads</h2><p>Files confirmed during this visit.</p></div>
-        </header>
-        {receipts.length === 0
-          ? <div className="empty"><FolderOpen size={21} /><p>No uploads yet</p></div>
-          : <ul className="receipts">
-              {receipts.map((receipt) => (
-                <li key={receipt.id}>
-                  <span className="section-icon"><Check size={17} /></span>
-                  <div className="file-description">
-                    <strong>{receipt.originalName}</strong>
-                    <small>Original filename · {formatSize(receipt.size)}</small>
-                    <small>Document ID {receipt.id}</small>
-                  </div>
-                  <time dateTime={receipt.time.toISOString()}>{receipt.time.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</time>
-                </li>
-              ))}
-            </ul>}
-      </section>
-    </>
   )
 }

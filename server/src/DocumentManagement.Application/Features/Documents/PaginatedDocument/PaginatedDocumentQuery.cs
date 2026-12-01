@@ -10,6 +10,7 @@ namespace DocumentManagement.Application.Features.Documents.PaginatedDocument
         int Take,
         int Skip,
         string? SortBy,
-        bool SortDesc
+        bool SortDesc,
+        bool Archived = false
         ) : IRequest<Result<PagedResult<DocumentListItemDTO>>>;
 }

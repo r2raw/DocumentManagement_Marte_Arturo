@@ -7,6 +7,7 @@ namespace DocumentManagement.Application.DTOs.Documents
         string FileName,
         int FileSize,
         string MimeType,
-        DateTimeOffset CreatedAtUtc
+        DateTimeOffset CreatedAtUtc,
+        DateTimeOffset? ArchivedAtUtc = null
         );
 }

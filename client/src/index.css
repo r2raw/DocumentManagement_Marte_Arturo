@@ -7,6 +7,8 @@ button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .shell {
+  --header-height: 64px;
+  --navigation-height: 0px;
   --canvas: #f5f7f8;
   --surface: #fff;
   --text: #172622;
@@ -21,7 +23,7 @@ button:disabled { cursor: default; }
   color: var(--text);
   background: var(--canvas);
   display: grid;
-  grid-template: 64px 1fr / 228px minmax(0, 1fr);
+  grid-template: var(--header-height) 1fr / 228px minmax(0, 1fr);
   min-height: 100dvh;
 }
 .shell[data-theme="dark"] {
@@ -37,24 +39,25 @@ button:disabled { cursor: default; }
   --error: #ffb2aa;
 }
 .shell[data-collapsed="true"] { grid-template-columns: 0 minmax(0, 1fr); }
-.topbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar { grid-column: 1 / -1; position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .branding, .branding > span { display: flex; align-items: center; }
 .branding { gap: 10px; font-weight: 700; letter-spacing: -.02em; }
 .branding > span { justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: var(--button); color: #fff; }
 .theme-toggle { margin-left: auto; }
 .icon-button { display: inline-grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 7px; color: var(--muted); }
-.icon-button:hover, aside a:hover { background: var(--soft); color: var(--accent); }
-aside { grid-column: 1; background: var(--surface); border-right: 1px solid var(--line); padding: 24px 14px; }
+.icon-button:hover, aside a:hover, aside a[aria-current="page"] { background: var(--soft); color: var(--accent); }
+aside { grid-column: 1; position: sticky; top: var(--header-height); z-index: 10; align-self: start; height: calc(100dvh - var(--header-height)); overflow: auto; background: var(--surface); border-right: 1px solid var(--line); padding: 24px 14px; }
 aside nav { display: grid; gap: 6px; }
 aside a { display: flex; align-items: center; gap: 12px; padding: 10px 13px; border-radius: 7px; color: var(--muted); font-size: .9rem; font-weight: 600; }
 main { grid-column: 2; padding: 34px clamp(18px, 5vw, 68px) 56px; }
+#main, #documents, #upload { scroll-margin-top: calc(var(--header-height) + var(--navigation-height) + 12px); }
 .workspace { max-width: 900px; margin: 0 auto; }
 .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: .83rem; color: var(--muted); }
 h1 { margin: 12px 0 25px; font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.15; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 3px 10px #00000006; margin-bottom: 22px; }
 .panel-heading { display: flex; align-items: center; gap: 13px; padding: 20px 22px; border-bottom: 1px solid var(--line); }
 .panel-heading h2 { font-size: 1.1rem; font-weight: 700; }
-.panel-heading p, .dropzone p, .empty, .panel-footer > span { font-size: .87rem; color: var(--muted); }
+.panel-heading p, .dropzone p, .panel-footer > span { font-size: .87rem; color: var(--muted); }
 .section-icon, .drop-icon { display: grid; place-items: center; background: var(--soft); color: var(--accent); border-radius: 8px; width: 40px; height: 40px; flex: none; }
 .panel-body { padding: 22px; }
 .dropzone { display: grid; justify-items: center; gap: 8px; text-align: center; border: 1px dashed var(--muted); border-radius: 9px; background: var(--drop); padding: 30px 14px; }
@@ -68,8 +71,7 @@ h1 { margin: 12px 0 25px; font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 70
 .primary:hover:not(:disabled) { background: var(--button-hover); }
 .button:disabled { background: var(--canvas); color: var(--muted); border-color: var(--line); }
 .panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-top: 1px solid var(--line); }
-.selected, .receipts li { display: flex; align-items: center; gap: 12px; }
-.selected { margin-top: 14px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.selected { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
 .thumbnail { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
 .file-description { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .file-description strong, .file-description small { display: block; }
@@ -81,16 +83,18 @@ h1 { margin: 12px 0 25px; font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 70
 .success { color: var(--accent); }
 .progress { flex-wrap: wrap; justify-content: space-between; }
 progress { accent-color: var(--accent); width: min(100%, 260px); }
-.empty { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 24px; }
-.receipts li { padding: 13px 22px; }
-.receipts li + li { border-top: 1px solid var(--line); }
-.skip { position: absolute; left: 12px; top: 8px; padding: 8px; background: var(--surface); transform: translateY(-150%); }
+.skip { position: fixed; left: 12px; top: 8px; z-index: 30; padding: 8px; background: var(--surface); transform: translateY(-150%); }
 .skip:focus { transform: none; }
 @media (max-width: 700px) {
-  .shell, .shell[data-collapsed="true"] { grid-template: 60px auto 1fr / minmax(0, 1fr); }
+  .shell, .shell[data-collapsed="true"] {
+    --header-height: 60px;
+    grid-template: var(--header-height) var(--navigation-height) 1fr / minmax(0, 1fr);
+  }
+  .shell[data-collapsed="false"] { --navigation-height: 60px; }
   .topbar { padding: 0 12px; gap: 10px; }
-  aside { padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
-  aside nav { display: flex; flex-wrap: wrap; }
+  aside { height: var(--navigation-height); padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+  aside nav { display: flex; }
+  aside a { gap: 6px; padding-inline: 8px; white-space: nowrap; }
   main { grid-area: 3 / 1; padding-top: 23px; }
-  .panel-heading, .panel-body, .panel-footer, .receipts li { padding-inline: 14px; }
+  .panel-heading, .panel-body, .panel-footer { padding-inline: 14px; }
 }

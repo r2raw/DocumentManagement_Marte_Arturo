@@ -15,10 +15,14 @@ namespace DocumentManagement.Application.Abstractions.Persistence
         int skip,
         string? sortBy,
         bool sortDesc,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        bool archived = false);
 
         Task<Document?> GetActiveDocumentAsync(Guid id, CancellationToken cancellationToken = default);
 
         Task<DocumentStorageDTO?> GetDocumentStorageAsync(Guid id,CancellationToken ct = default);
+
+        Task<bool>  DeleteDocumentAsync(Guid id, CancellationToken cancellationToken = default);
+        Task<bool> RestoreDocumentAsync(Guid id, CancellationToken cancellationToken = default);
     }
 }

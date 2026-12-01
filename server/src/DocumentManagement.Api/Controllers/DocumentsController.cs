@@ -1,10 +1,13 @@
-﻿using DocumentManagement.Application.Features.Documents.DownloadDocument;
+﻿using DocumentManagement.Application.Features.Documents.DeleteDocument;
+using DocumentManagement.Application.Features.Documents.DownloadDocument;
 using DocumentManagement.Application.Features.Documents.GetDocument;
 using DocumentManagement.Application.Features.Documents.PaginatedDocument;
+using DocumentManagement.Application.Features.Documents.RestoreDocument;
 using DocumentManagement.Application.Features.Documents.UploadDocument;
 using DocumentManagement.Domain.Entity;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 namespace DocumentManagement.Api.Controllers
 {
@@ -48,16 +51,27 @@ namespace DocumentManagement.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetDocuments(
+        public Task<IActionResult> GetDocuments(
             [FromQuery] string? search = null,
             [FromQuery] int take = 10,
             [FromQuery] int skip = 0,
             [FromQuery] string? sortBy = null,
-            [FromQuery] bool sortDesc = false, 
-            CancellationToken ct = default) 
-        {
-            var query = new PaginatedDocumentQuery(search, take, skip, sortBy, sortDesc);
+            [FromQuery] bool sortDesc = false,
+            CancellationToken ct = default) =>
+            GetDocumentPage(new PaginatedDocumentQuery(search, take, skip, sortBy, sortDesc), ct);
 
+        [HttpGet("archive")]
+        public Task<IActionResult> GetArchivedDocuments(
+            [FromQuery] string? search = null,
+            [FromQuery] int take = 10,
+            [FromQuery] int skip = 0,
+            [FromQuery] string? sortBy = null,
+            [FromQuery] bool sortDesc = false,
+            CancellationToken ct = default) =>
+            GetDocumentPage(new PaginatedDocumentQuery(search, take, skip, sortBy, sortDesc, Archived: true), ct);
+
+        private async Task<IActionResult> GetDocumentPage(PaginatedDocumentQuery query, CancellationToken ct)
+        {
             var result = await _sender.Send(query, ct);
 
             return result.IsSuccess
@@ -79,7 +93,7 @@ namespace DocumentManagement.Api.Controllers
         }
 
         [HttpGet("{id:guid}/download")]
-        public async Task<IActionResult> Download(Guid id,CancellationToken ct)
+        public async Task<IActionResult> Download(Guid id, CancellationToken ct)
         {
             var result = await _sender.Send(
                 new DownloadDocumentQuery(id), ct);
@@ -93,5 +107,27 @@ namespace DocumentManagement.Api.Controllers
                 result.Value.FileName
             );
         }
+
+        [HttpPost("{id:guid}/restore")]
+        public async Task<IActionResult> RestoreDocument(Guid id, CancellationToken ct)
+        {
+            var restored = await _sender.Send(new RestoreDocumentCommand(id), ct);
+            return restored ? NoContent() : NotFound();
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteDocument(Guid id, CancellationToken ct)
+        {
+            var command = new DeleteDocumentCommand(
+                id
+            );
+
+            var result = await _sender.Send(command, ct);
+
+            return result.IsSuccess
+            ? Ok(result.Value)
+            : NotFound(result.Error);
+        }
+
     }
 }
