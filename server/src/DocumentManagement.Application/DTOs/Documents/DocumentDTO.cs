@@ -6,7 +6,6 @@ namespace DocumentManagement.Application.DTOs.Documents
     (
         Guid Id,
         string FileName,
-        string OriginalFileName,
         MimeType MimeType,
         int FileSize,
         string StorageKey

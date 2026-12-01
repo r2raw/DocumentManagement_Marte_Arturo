@@ -1,122 +1,52 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Activity, ChevronRight, Files, Moon, PanelLeft, Sun, Upload } from 'lucide-react'
+import UploadWorkspace from './features/documents/UploadWorkspace'
+import DocumentsTable from './features/documents/DocumentsTable'
 
-function App() {
-  const [count, setCount] = useState(0)
+const queryClient = new QueryClient()
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function getTheme(): 'light' | 'dark' {
+  const saved = localStorage.getItem('document-management-theme')
+  if (saved === 'light' || saved === 'dark') return saved
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-export default App
+export default function App() {
+  const [theme, setTheme] = useState(getTheme)
+  const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 700px)').matches)
+  const dark = theme === 'dark'
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <div className="shell" data-theme={theme} data-collapsed={collapsed}>
+        <a className="skip" href="#main">Skip to content</a>
+        <header className="topbar">
+          <button className="icon-button" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-controls="sidebar"
+            aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><PanelLeft size={20} /></button>
+          <span className="branding"><span><Files size={19} /></span> Document Management</span>
+          <button className="icon-button theme-toggle" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => {
+            const next = dark ? 'light' : 'dark'
+            setTheme(next)
+            localStorage.setItem('document-management-theme', next)
+          }}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button>
+        </header>
+        <aside id="sidebar" hidden={collapsed}>
+          <nav aria-label="Workspace">
+            <a href="#documents"><Files size={18} /> Documents</a>
+            <a href="#upload"><Upload size={18} /> Upload</a>
+            <a href="#activity"><Activity size={18} /> Session uploads</a>
+          </nav>
+        </aside>
+        <main id="main" tabIndex={-1}>
+          <div className="workspace">
+            <div className="breadcrumb"><span>Workspace</span><ChevronRight size={14} /><span>Documents</span></div>
+            <h1>Document management</h1>
+            <DocumentsTable />
+            <UploadWorkspace />
+          </div>
+        </main>
+      </div>
+    </QueryClientProvider>
+  )
+}

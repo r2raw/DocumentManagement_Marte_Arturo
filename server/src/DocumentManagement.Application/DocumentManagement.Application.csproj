@@ -12,9 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Document\GetDocument\" />
-    <Folder Include="Features\Document\DeleteDocument\" />
-    <Folder Include="Features\Document\PaginatedDocument\" />
+    <Folder Include="Features\Documents\DeleteDocument\" />
   </ItemGroup>
 
   <PropertyGroup>

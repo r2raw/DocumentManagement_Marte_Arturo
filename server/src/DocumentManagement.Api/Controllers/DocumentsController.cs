@@ -1,4 +1,5 @@
-﻿using DocumentManagement.Application.Features.Documents.UploadDocument;
+﻿using DocumentManagement.Application.Features.Documents.PaginatedDocument;
+using DocumentManagement.Application.Features.Documents.UploadDocument;
 using DocumentManagement.Domain.Entity;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -42,6 +43,25 @@ namespace DocumentManagement.Api.Controllers
             return StatusCode(
                 StatusCodes.Status201Created,
                 result);
+        }
+
+        [HttpGet("documents")]
+        public async Task<IActionResult> GetDocuments(
+            [FromQuery] string? search = null,
+            [FromQuery] int take = 10,
+            [FromQuery] int skip = 0,
+            [FromQuery] string? sortBy = null,
+            [FromQuery] bool sortDesc = false, 
+            CancellationToken ct = default) 
+        {
+            var query = new PaginatedDocumentQuery(search, take, skip, sortBy, sortDesc);
+
+            var result = await _sender.Send(query, ct);
+
+            return result.IsSuccess
+            ? Ok(result.Value)
+            : Problem(detail: result.Error!.Message, statusCode: StatusCodes.Status400BadRequest, title: result.Error.Code);
+
         }
     }
 }
