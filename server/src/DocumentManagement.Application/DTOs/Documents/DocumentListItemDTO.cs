@@ -2,13 +2,12 @@
 
 namespace DocumentManagement.Application.DTOs.Documents
 {
-    public sealed record DocumentDTO
-    (
+    public sealed record DocumentListItemDTO(
         Guid Id,
         string FileName,
-        string OriginalFileName,
-        MimeType MimeType,
         int FileSize,
-        string StorageKey
-    );
+        string MimeType,
+        DateTimeOffset CreatedAtUtc,
+        DateTimeOffset? ArchivedAtUtc = null
+        );
 }

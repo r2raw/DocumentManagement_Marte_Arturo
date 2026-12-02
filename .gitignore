@@ -22,6 +22,14 @@ uploads/
 storage/
 DocumentManagementStorage/
 
+# Storage source directories are distinct from runtime upload data.
+!/server/src/DocumentManagement.Application/Abstractions/Storage/
+/server/src/DocumentManagement.Application/Abstractions/Storage/*
+!/server/src/DocumentManagement.Application/Abstractions/Storage/*.cs
+!/server/src/DocumentManagement.Infrastructure/Storage/
+/server/src/DocumentManagement.Infrastructure/Storage/*
+!/server/src/DocumentManagement.Infrastructure/Storage/*.cs
+
 # Operating system
 .DS_Store
 Thumbs.db

@@ -1,0 +1,74 @@
+.documents-tools, .documents-tools form, .documents-pagination nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.documents-tools {
+  justify-content: space-between;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.documents-search, .documents-page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: .87rem;
+}
+
+.documents-search, .documents-page-size select {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  padding: 8px 10px;
+}
+
+.documents-search input { min-width: 0; color: var(--text); }
+.documents-scroll { overflow-x: auto; }
+.documents-scroll table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; }
+.documents-scroll th { background: var(--canvas); color: var(--muted); font-size: .82rem; }
+.documents-scroll th, .documents-scroll td { padding: 12px 16px; }
+.documents-scroll th button { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
+.documents-scroll th button:hover, .documents-scroll th[aria-sort] { color: var(--accent); }
+.documents-scroll td { border-top: 1px solid var(--line); font-size: .875rem; }
+.documents-scroll td:first-child { overflow-wrap: anywhere; }
+.documents-scroll time { white-space: nowrap; }
+.documents-scroll .documents-state { padding: 34px 16px; text-align: center; color: var(--muted); }
+.documents-pagination { flex-wrap: wrap; }
+.documents-pagination nav { color: var(--muted); font-size: .87rem; }
+
+.documents-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.document-preview {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(720px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.document-preview::backdrop { background: rgb(0 0 0 / .65); }
+.document-preview-media { display: grid; place-items: center; min-height: 140px; padding: 22px; }
+.document-preview-media img, .document-preview-media video {
+  max-width: 100%;
+  max-height: 60dvh;
+  object-fit: contain;
+}
+.document-preview-media audio { width: min(100%, 420px); }
+
+@media (max-width: 700px) {
+  .documents-tools { padding-inline: 14px; }
+}

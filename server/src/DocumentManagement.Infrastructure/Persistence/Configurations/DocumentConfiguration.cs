@@ -49,6 +49,9 @@ namespace DocumentManagement.Infrastructure.Persistence.Configurations
 
             builder.Property(d => d.IsArchived)
                 .IsRequired();
+
+            builder.Property(d => d.PurgeLeaseUntilUtc).IsConcurrencyToken();
+            builder.HasIndex(d => new { d.IsArchived, d.PurgeLeaseUntilUtc, d.UpdatedAtUtc, d.Id });
             
             builder.HasIndex(d => d.FileName)
                 .IsUnique();
