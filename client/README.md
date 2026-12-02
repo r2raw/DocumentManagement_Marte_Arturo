@@ -4,7 +4,7 @@ From this directory, run `npm ci` and `npm run dev`. Start the ASP.NET Core API 
 
 For a production build, run `npm run build` and serve `dist`. Route `/api` on the same origin to ASP.NET Core, or set `VITE_API_BASE_URL` at build time to an API origin that permits requests from the deployed client.
 
-The API accepts one multipart `file` per request and returns the document ID on HTTP 201. The session displays original filenames from the browser. The server assigns the final filename and currently exposes no endpoint to retrieve it or list, preview, download, rename, archive, restore, or delete documents. Image previews are local to the file selection.
+The client uploads one multipart `file` per request. Use Documents to search, sort, page, preview, download, or archive files, and use Archive to restore them. See the [repository README](../README.md) for database setup, storage configuration, and the complete API reference.
 
 After cancelling an upload or losing the connection, server storage may have completed before the browser received confirmation. A manual retry sends a new upload.
 
