@@ -13,4 +13,10 @@ public class LayerTests
         Assert.True(Types.InAssembly(typeof(DocumentManagement.Application.AssemblyMarker).Assembly)
             .ShouldNot().HaveDependencyOnAny("DocumentManagement.Infrastructure", "DocumentManagement.Api")
             .GetResult().IsSuccessful);
+
+    [Fact]
+    public void Infrastructure_does_not_depend_on_Api() =>
+        Assert.True(Types.InAssembly(typeof(DocumentManagement.Infrastructure.Persistence.DataContext).Assembly)
+            .ShouldNot().HaveDependencyOn("DocumentManagement.Api")
+            .GetResult().IsSuccessful);
 }

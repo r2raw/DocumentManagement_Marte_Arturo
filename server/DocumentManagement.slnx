@@ -6,6 +6,7 @@
     <Project Path="src/DocumentManagement.Infrastructure/DocumentManagement.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/DocumentManagement.Api.Tests/DocumentManagement.Api.Tests.csproj" />
     <Project Path="tests/DocumentManagement.Application.Tests/DocumentManagement.Application.Tests.csproj" />
     <Project Path="tests/DocumentManagement.ArchitectureTests/DocumentManagement.ArchitectureTests.csproj" />
     <Project Path="tests/DocumentManagement.Domain.Tests/DocumentManagement.Domain.Tests.csproj" />

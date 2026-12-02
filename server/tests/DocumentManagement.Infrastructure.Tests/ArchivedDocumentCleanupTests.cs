@@ -18,7 +18,7 @@ using OptionsFactory = Microsoft.Extensions.Options.Options;
 
 namespace DocumentManagement.Infrastructure.Tests;
 
-public sealed class ArchivedDocumentCleanupTests
+public sealed partial class ArchivedDocumentCleanupTests
 {
     [Fact]
     public async Task Disabled_worker_finishes_without_resolving_cleanup_dependencies()
@@ -26,7 +26,7 @@ public sealed class ArchivedDocumentCleanupTests
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:Default"] = "Server=unused;Database=unused",
-            ["LocalStorage:RootPath"] = "unused",
+            [$"{LocalStorageOptions.SectionName}:RootPath"] = "unused",
             ["ArchivedDocumentCleanup:Enabled"] = "false",
             ["ArchivedDocumentCleanup:RetentionSeconds"] = "60",
             ["ArchivedDocumentCleanup:CheckIntervalSeconds"] = "10",
