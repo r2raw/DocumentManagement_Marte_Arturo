@@ -139,12 +139,49 @@ namespace DocumentManagement.Infrastructure.Persistence
         {
             var document = await _context.Set<Document>()
                 .AsTracking()
-                .FirstOrDefaultAsync(d => d.Id == id && d.IsArchived, ct);
+                .FirstOrDefaultAsync(d => d.Id == id && d.IsArchived && d.PurgeLeaseUntilUtc == null, ct);
             if (document is null)
                 return false;
 
             document.Restore();
             return true;
         }
+
+
+        public async Task<IReadOnlyList<Guid>> GetExpiredArchivedDocumentIdsAsync(
+            DateTimeOffset cutoffUtc, DateTimeOffset nowUtc, int take, CancellationToken ct)
+        {
+            return await EligibleForPurge(cutoffUtc, nowUtc)
+                .OrderBy(d => d.PurgeLeaseUntilUtc)
+                .ThenBy(d => d.UpdatedAtUtc)
+                .ThenBy(d => d.Id)
+                .Select(d => d.Id)
+                .Take(take)
+                .ToListAsync(ct);
+        }
+
+        public async Task<Document?> TryClaimArchivedDocumentAsync(
+            Guid id, DateTimeOffset cutoffUtc, DateTimeOffset nowUtc, DateTimeOffset leaseUntilUtc, CancellationToken ct)
+        {
+            var claimed = await EligibleForPurge(cutoffUtc, nowUtc)
+                .Where(d => d.Id == id)
+                .ExecuteUpdateAsync(update => update.SetProperty(d => d.PurgeLeaseUntilUtc, leaseUntilUtc), ct);
+
+            return claimed == 1
+                ? await _context.Set<Document>().AsTracking()
+                    .SingleOrDefaultAsync(d => d.Id == id && d.PurgeLeaseUntilUtc == leaseUntilUtc, ct)
+                : null;
+        }
+
+        // A lease, even an expired one, permanently reserves the row for cleanup.
+        private IQueryable<Document> EligibleForPurge(DateTimeOffset cutoffUtc, DateTimeOffset nowUtc) =>
+            _context.Set<Document>()
+                .Where(d => d.IsArchived && (d.PurgeLeaseUntilUtc == null
+                    ? d.UpdatedAtUtc <= cutoffUtc
+                    : d.PurgeLeaseUntilUtc <= nowUtc));
+
+        public void Remove(Document document) => _context.Set<Document>().Remove(document);
+
+        public void Detach(Document document) => _context.Entry(document).State = EntityState.Detached;
     }
 }

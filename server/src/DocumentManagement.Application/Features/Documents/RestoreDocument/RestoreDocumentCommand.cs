@@ -13,7 +13,14 @@ public sealed class RestoreDocumentHandler(IDocumentRepository documents, IUnitO
         if (!await documents.RestoreDocumentAsync(request.Id, ct))
             return false;
 
-        await unitOfWork.SaveChangesAsync(ct);
-        return true;
+        try
+        {
+            await unitOfWork.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (PersistenceConcurrencyException)
+        {
+            return false;
+        }
     }
 }

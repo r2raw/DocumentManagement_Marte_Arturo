@@ -24,5 +24,15 @@ namespace DocumentManagement.Application.Abstractions.Persistence
 
         Task<bool>  DeleteDocumentAsync(Guid id, CancellationToken cancellationToken = default);
         Task<bool> RestoreDocumentAsync(Guid id, CancellationToken cancellationToken = default);
+
+        Task<IReadOnlyList<Guid>> GetExpiredArchivedDocumentIdsAsync(
+            DateTimeOffset cutoffUtc, DateTimeOffset nowUtc, int take, CancellationToken ct);
+
+        Task<Document?> TryClaimArchivedDocumentAsync(
+            Guid id, DateTimeOffset cutoffUtc, DateTimeOffset nowUtc, DateTimeOffset leaseUntilUtc, CancellationToken ct);
+
+        void Remove(Document document);
+
+        void Detach(Document document);
     }
 }

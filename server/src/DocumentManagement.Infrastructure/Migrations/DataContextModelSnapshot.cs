@@ -52,6 +52,10 @@ namespace DocumentManagement.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<DateTimeOffset?>("PurgeLeaseUntilUtc")
+                        .IsConcurrencyToken()
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("StorageKey")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -73,6 +77,8 @@ namespace DocumentManagement.Infrastructure.Migrations
 
                     b.HasIndex("StorageProvider", "StorageKey")
                         .IsUnique();
+
+                    b.HasIndex("IsArchived", "PurgeLeaseUntilUtc", "UpdatedAtUtc", "Id");
 
                     b.ToTable("documents", (string)null);
                 });

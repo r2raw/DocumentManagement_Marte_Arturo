@@ -9,5 +9,6 @@
     <Project Path="tests/DocumentManagement.Application.Tests/DocumentManagement.Application.Tests.csproj" />
     <Project Path="tests/DocumentManagement.ArchitectureTests/DocumentManagement.ArchitectureTests.csproj" />
     <Project Path="tests/DocumentManagement.Domain.Tests/DocumentManagement.Domain.Tests.csproj" />
+    <Project Path="tests/DocumentManagement.Infrastructure.Tests/DocumentManagement.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>

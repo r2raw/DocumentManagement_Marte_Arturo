@@ -14,6 +14,7 @@ namespace DocumentManagement.Domain.Entity
         public string StorageKey { get; private set; } = default!;
         public int FileSize { get; private set; }
         public StorageProvider StorageProvider { get; private set; }
+        public DateTimeOffset? PurgeLeaseUntilUtc { get; private set; }
 
         public const int MaxFileSize = 10 * 1024 * 1024;
         public const int MaxFileNameLength = 255;

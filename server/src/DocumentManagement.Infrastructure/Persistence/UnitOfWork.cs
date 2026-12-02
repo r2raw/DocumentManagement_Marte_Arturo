@@ -30,6 +30,10 @@ namespace DocumentManagement.Infrastructure.Persistence
             {
                 result = await _dataContext.SaveChangesAsync(cancellationToken);
             }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                throw new PersistenceConcurrencyException(ex);
+            }
             catch (DbUpdateException ex) when (SqlServerErrors.IsUniqueConstraintViolation(ex))
             {
                 throw new DuplicateNameException(ResolveConflictingEntityName(ex));
